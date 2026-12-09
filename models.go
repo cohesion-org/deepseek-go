@@ -29,6 +29,7 @@ const (
 	OpenRouterDeepSeekR1DistillQwen14B  = "deepseek/deepseek-r1-distill-qwen-14b"  // DeepSeek R1 Distill Qwen 14B
 	OpenRouterDeepSeekR1DistillQwen1_5B = "deepseek/deepseek-r1-distill-qwen-1.5b" // DeepSeek R1 Distill Qwen 1.5B
 	OpenRouterDeepSeekR1DistillQwen32B  = "deepseek/deepseek-r1-distill-qwen-32b"  // DeepSeek R1 Distill Qwen 32B
+	MiniMaxM4                           = "MiniMax-M4"
 	MiniMaxM3_1Flash                    = "MiniMax-M3.1-Flash"
 	MiniMaxM3                           = "MiniMax-M3"
 	MiniMaxM2_7                         = "MiniMax-M2.7" // Deprecated: Use MiniMaxM3_1Flash or MiniMaxM3 for new requests.

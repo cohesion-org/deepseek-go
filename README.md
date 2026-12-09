@@ -93,7 +93,7 @@ Before using the library, ensure you have:
 	Usage: `Model: deepseek.OpenRouterDeepSeekR1` (and other `OpenRouterDeepSeek*` constants)
 
 - **MiniMax** <br/>
-	Models: `deepseek.MiniMaxM3_1Flash` (recommended), `deepseek.MiniMaxM3` <br/>
+	Models: `deepseek.MiniMaxM4`, `deepseek.MiniMaxM3_1Flash` (recommended), `deepseek.MiniMaxM3` <br/>
 	OpenAI-compatible API: `deepseek.MiniMaxBaseURL` (global), `deepseek.MiniMaxCNBaseURL` (China) <br/>
 	Anthropic-compatible API: `deepseek.MiniMaxAnthropicAPIBaseURL` (global), `deepseek.MiniMaxCNAnthropicAPIBaseURL` (China) <br/>
 	When using `NewAnthropicClient`, set `Path` to `"/v1/messages"` with an Anthropic-compatible API base URL.
@@ -104,7 +104,7 @@ Before using the library, ensure you have:
 
 ### MiniMax requests
 
-Use `MiniMaxM3_1Flash` for new MiniMax requests, or select `MiniMaxM3` explicitly.
+Use `MiniMaxM4` or `MiniMaxM3_1Flash` for new MiniMax requests, or select `MiniMaxM3` explicitly.
 The SDK requires a model ID and preserves explicit legacy/custom IDs;
 `MiniMaxM2_7` remains available for source compatibility. `ListAllModels` returns
 raw provider discovery data, not a curated model picker.

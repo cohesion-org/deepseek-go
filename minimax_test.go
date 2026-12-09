@@ -19,6 +19,8 @@ func miniMaxResponse(req *http.Request, body string) *http.Response {
 
 func TestMiniMaxRequestControls(t *testing.T) {
 	cases := []struct{ model, thinking, effort string }{
+		{deepseek.MiniMaxM4, "", ""},
+		{deepseek.MiniMaxM4, "adaptive", "max"},
 		{deepseek.MiniMaxM3_1Flash, "", ""},
 		{deepseek.MiniMaxM3_1Flash, "adaptive", "low"},
 		{deepseek.MiniMaxM3_1Flash, "adaptive", "medium"},
