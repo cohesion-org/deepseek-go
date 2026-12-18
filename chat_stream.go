@@ -132,21 +132,22 @@ func (s *chatCompletionStream) Recv() (*StreamChatCompletionResponse, error) {
 			return nil, fmt.Errorf("error reading stream: %w", err)
 		}
 
-		line = strings.TrimSpace(line)
-		if line == "data: [DONE]" {
+		data, ok := strings.CutPrefix(strings.TrimSpace(line), "data:")
+		trimmed := strings.TrimPrefix(data, " ")
+		if !ok || trimmed == "" {
+			continue
+		}
+		if trimmed == "[DONE]" {
 			return nil, io.EOF // End of stream
 		}
-		if len(line) > 6 && line[:6] == "data: " {
-			trimmed := line[6:] // Trim the "data: " prefix
-			var response StreamChatCompletionResponse
-			if err := json.Unmarshal([]byte(trimmed), &response); err != nil {
-				return nil, fmt.Errorf("unmarshal error: %w, raw data: %s", err, trimmed)
-			}
-			if response.Usage == nil {
-				response.Usage = &StreamUsage{}
-			}
-			return &response, nil
+		var response StreamChatCompletionResponse
+		if err := json.Unmarshal([]byte(trimmed), &response); err != nil {
+			return nil, fmt.Errorf("unmarshal error: %w, raw data: %s", err, trimmed)
 		}
+		if response.Usage == nil {
+			response.Usage = &StreamUsage{}
+		}
+		return &response, nil
 	}
 }
 
