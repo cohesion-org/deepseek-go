@@ -71,21 +71,21 @@ Before using the library, ensure you have:
 
 ### Supported Models
 
-- **deepseek-v4-flash** (current)  
-  Flagship model with 1M context, 384K max output. Supports thinking mode, tool calls, JSON output, FIM, and prefix completion. <br/>
-  Usage: `Model: deepseek.DeepSeekV4Flash`
+- **deepseek-flash** (current)  
+  DeepSeek V4.1 Flash, natively multimodal. Always serves the latest Flash version. Supports thinking mode, tool calls, JSON output, FIM, and prefix completion. <br/>
+  Usage: `Model: deepseek.DeepSeekFlash`
 
 - **deepseek-v4-pro** (current)  
   Premium reasoning model with 1M context, 384K max output. Best for complex reasoning and agent tasks. <br/>
   Usage: `Model: deepseek.DeepSeekV4Pro`
 
-- **deepseek-chat** (deprecated, sunset 2026/07/24)  
-  Maps to `deepseek-v4-flash` non-thinking mode. <br/>
-  Usage: `Model: deepseek.DeepSeekV4Flash` — emits a deprecation warning to stderr.
+- **deepseek-v4-flash** (deprecated, retired 2026-09-10)  
+  The API routes it to `deepseek-flash`. <br/>
+  Usage: `Model: deepseek.DeepSeekV4Flash`
 
-- **deepseek-reasoner** (deprecated, sunset 2026/07/24)  
-  Maps to `deepseek-v4-flash` thinking mode. <br/>
-  Usage: `Model: deepseek.DeepSeekReasoner` — emits a deprecation warning to stderr. 
+- **deepseek-chat** / **deepseek-reasoner** (deprecated)  
+  The API routes both to `deepseek-flash`. <br/>
+  Usage: `Model: deepseek.DeepSeekChat` / `deepseek.DeepSeekReasoner` — emits a deprecation warning to stderr.
 
 ### External Providers
 - **Azure DeepSeekR1**  
@@ -123,7 +123,7 @@ func main() {
 
 	// Create a chat completion request
 	request := &deepseek.ChatCompletionRequest{
-		Model: deepseek.DeepSeekV4Flash,
+		Model: deepseek.DeepSeekFlash,
 		Messages: []deepseek.ChatCompletionMessage{
 			{Role: deepseek.ChatMessageRoleSystem, Content: "Answer every question using slang."},
 			{Role: deepseek.ChatMessageRoleUser, Content: "Which is the tallest mountain in the world?"},
@@ -201,7 +201,7 @@ Note: If you wish to use other providers that are not supported by us, you can s
 
 ```go
 	request := &deepseek.ChatCompletionRequest{
-		Model: deepseek.DeepSeekV4Flash,
+		Model: deepseek.DeepSeekFlash,
 		Messages: []deepseek.ChatCompletionMessage{
 			{Role: deepseek.ChatMessageRoleUser, Content: "What is the meaning of deepseek"},
 			{Role: deepseek.ChatMessageRoleSystem, Content: "Answer every question using slang"},
@@ -240,7 +240,7 @@ func MultiChat() {
 
 	// Round 1: First API call
 	response1, err := client.CreateChatCompletion(ctx, &deepseek.ChatCompletionRequest{
-		Model:    deepseek.DeepSeekV4Flash,
+		Model:    deepseek.DeepSeekFlash,
 		Messages: messages,
 	})
 	if err != nil {
@@ -261,7 +261,7 @@ func MultiChat() {
 	})
 
 	response2, err := client.CreateChatCompletion(ctx, &deepseek.ChatCompletionRequest{
-		Model:    deepseek.DeepSeekV4Flash,
+		Model:    deepseek.DeepSeekFlash,
 		Messages: messages,
 	})
 	if err != nil {
@@ -301,7 +301,7 @@ import (
 func main() {
 	client := deepseek.NewClient(os.Getenv("DEEPSEEK_API_KEY"))
 	request := &deepseek.StreamChatCompletionRequest{
-		Model: deepseek.DeepSeekV4Flash,
+		Model: deepseek.DeepSeekFlash,
 		Messages: []deepseek.ChatCompletionMessage{
 			{Role: deepseek.ChatMessageRoleUser, Content: "Just testing if the streaming feature is working or not!"},
 		},
@@ -394,7 +394,7 @@ This is adpated from [the  Deepseek's estimation](https://api-docs.deepseek.com/
 func Estimation() {
 	client := deepseek.NewClient("DEEPSEEK_API_KEY"))
 	request := &deepseek.ChatCompletionRequest{
-		Model: deepseek.DeepSeekV4Flash,
+		Model: deepseek.DeepSeekFlash,
 		Messages: []deepseek.ChatCompletionMessage{
 			{Role: deepseek.ChatMessageRoleSystem, Content: "Just respond with the time it might take you to complete this request."},
 			{Role: deepseek.ChatMessageRoleUser, Content: "The text to evaluate the time is: Who is the greatest singer in the world?"},
@@ -554,7 +554,7 @@ import (
 func FIM() {
 	client := deepseek.NewClient(os.Getenv("DEEPSEEK_API_KEY"))
 	request := &deepseek.FIMCompletionRequest{
-		Model:  deepseek.DeepSeekV4Flash,
+		Model:  deepseek.DeepSeekFlash,
 		Prompt: "def add(a, b):",
 	}
 	ctx := context.Background()
@@ -593,7 +593,7 @@ func ChatPrefix() {
 	ctx := context.Background()
 
 	request := &deepseek.ChatCompletionRequest{
-		Model: deepseek.DeepSeekV4Flash,
+		Model: deepseek.DeepSeekFlash,
 		Messages: []deepseek.ChatCompletionMessage{
 			{Role: deepseek.ChatMessageRoleUser, Content: "Please write quick sort code"},
 			{Role: deepseek.ChatMessageRoleAssistant, Content: "```python", Prefix: true},
@@ -742,7 +742,7 @@ func main() {
 	}
 
 	request := &deepseek.ChatCompletionRequest{
-		Model: deepseek.DeepSeekV4Flash,
+		Model: deepseek.DeepSeekFlash,
 		Messages: []deepseek.ChatCompletionMessage{
 			{Role: deepseek.ChatMessageRoleUser, Content: "What's the weather in Tokyo?"},
 		},
@@ -818,7 +818,7 @@ Use `UserID` to isolate content safety, KVCache, and scheduling per end-user:
 
 ```go
 request := &deepseek.ChatCompletionRequest{
-	Model:  deepseek.DeepSeekV4Flash,
+	Model:  deepseek.DeepSeekFlash,
 	UserID: "user-42", // [a-zA-Z0-9-_]+, max 512 chars
 	Messages: []deepseek.ChatCompletionMessage{
 		{Role: deepseek.ChatMessageRoleUser, Content: "Hello!"},

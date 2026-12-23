@@ -5,12 +5,18 @@ All notable changes to this project will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- `DeepSeekFlash` model constant (`deepseek-flash`, DeepSeek V4.1 Flash)
 - Search & Fetch API clients: `Client.Search` (`/v1/tools/search`) and `Client.Fetch` (`/v1/tools/fetch`)
 - Text to Speech API client (`CreateSpeech`, `SpeechRequest`, voice and format constants). Full-text mode only; WebSocket streaming is not supported yet
 - OCR API support via `Client.OCR`
 - New example: ocr
 - Speech to Text API support via `Client.Transcribe`
 - New example: asr
+
+### Changed
+- `DeepSeekV4Flash` is deprecated: DeepSeek retired it on 2026-09-10 and routes it to `deepseek-flash`. Docs and examples use `DeepSeekFlash`
+- `MapClaudeModelToDeepSeek` maps `claude-haiku*` and `claude-sonnet*` to `deepseek-flash`
+- Deprecation warnings for `deepseek-chat`, `deepseek-coder` and `deepseek-reasoner` name `deepseek-flash` and no longer give the past removal date
 
 ### Fixed
 - Base URLs work with or without a trailing slash, including the exported `BaseURL` constant

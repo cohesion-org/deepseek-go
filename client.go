@@ -205,14 +205,14 @@ func (c *Client) CreateFIMStreamCompletion(
 
 
 var deprecatedModels = map[string]string{
-	"deepseek-chat":     "deepseek-v4-flash (non-thinking mode)",
-	"deepseek-coder":    "deepseek-v4-flash",
-	"deepseek-reasoner": "deepseek-v4-flash (thinking mode)",
+	"deepseek-chat":     "deepseek-flash (non-thinking mode)",
+	"deepseek-coder":    "deepseek-flash",
+	"deepseek-reasoner": "deepseek-flash (thinking mode)",
 }
 
 func warnDeprecatedModel(model string) {
 	if replacement, ok := deprecatedModels[model]; ok {
-		fmt.Fprintf(os.Stderr, "deepseek-go: WARNING model %q is deprecated and will be removed 2026/07/24. Use %s instead.\n", model, replacement)
+		fmt.Fprintf(os.Stderr, "deepseek-go: WARNING model %q is deprecated. Use %s instead.\n", model, replacement)
 	}
 }
 

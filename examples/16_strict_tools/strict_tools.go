@@ -48,7 +48,7 @@ func StrictTools() {
 
 	ctx := context.Background()
 	req := &deepseek.ChatCompletionRequest{
-		Model: deepseek.DeepSeekV4Flash,
+		Model: deepseek.DeepSeekFlash,
 		Messages: []deepseek.ChatCompletionMessage{
 			{Role: deepseek.ChatMessageRoleUser, Content: "What's the weather in Tokyo?"},
 		},

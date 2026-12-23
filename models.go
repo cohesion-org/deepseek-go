@@ -11,13 +11,18 @@ import (
 
 // Official DeepSeek Models
 const (
-	DeepSeekChat     = "deepseek-chat"     // Deprecated: Use DeepSeekV4Flash instead. Will be removed 2026/07/24.
-	DeepSeekCoder    = "deepseek-coder"    // Deprecated: Use DeepSeekV4Flash instead. Will be removed 2026/07/24.
-	DeepSeekReasoner = "deepseek-reasoner" // Deprecated: Use DeepSeekV4Flash instead. Will be removed 2026/07/24.
+	DeepSeekChat     = "deepseek-chat"     // Deprecated: Use DeepSeekFlash instead. The API routes it to deepseek-flash.
+	DeepSeekCoder    = "deepseek-coder"    // Deprecated: Use DeepSeekFlash instead. The API routes it to deepseek-flash.
+	DeepSeekReasoner = "deepseek-reasoner" // Deprecated: Use DeepSeekFlash instead. The API routes it to deepseek-flash.
 
-	// Current models (V4)
+	// Current models
+	DeepSeekFlash = "deepseek-flash" // DeepSeek V4.1 Flash; always serves the latest Flash version.
+	DeepSeekV4Pro = "deepseek-v4-pro"
+
+	// DeepSeekV4Flash was retired on 2026-09-10; the API temporarily routes it to deepseek-flash.
+	//
+	// Deprecated: Use DeepSeekFlash instead.
 	DeepSeekV4Flash = "deepseek-v4-flash"
-	DeepSeekV4Pro   = "deepseek-v4-pro"
 )
 
 // External Models that can be used with the API
