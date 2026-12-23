@@ -7,6 +7,8 @@ All notable changes to this project will be documented in this file.
 ### Added
 - OCR API support via `Client.OCR`
 - New example: ocr
+- Speech to Text API support via `Client.Transcribe`
+- New example: asr
 
 ### Known issues
 - OCR on a page with no text can return one character repeated until the output limit (`FinishReason` `"length"`)

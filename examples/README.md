@@ -23,6 +23,7 @@ This directory contains various examples demonstrating different capabilities of
 | 16 | **[Strict Tool Calling](16_strict_tools/strict_tools.go)** | Strict function calling (beta) with automatic `/beta` routing. |
 | 17 | **[Anthropic API](17_anthropic/anthropic.go)** | Anthropic-compatible endpoint with Claude model mapping, thinking, tool use, and streaming. |
 | 19 | **[OCR](19_ocr/ocr.go)** | Recognize the text in documents and images. |
+| 20 | **[Speech to Text](20_asr/asr.go)** | Transcribe WAV or Ogg Opus audio. |
 
 # Ollama
 Ollama docs are located [here](./ollama.md).
