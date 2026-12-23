@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- Search & Fetch API clients: `Client.Search` (`/v1/tools/search`) and `Client.Fetch` (`/v1/tools/fetch`)
+
 ## [1.4.0] - 2026-05-30
 
 ### Added
