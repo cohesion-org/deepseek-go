@@ -163,8 +163,9 @@ func TestAuthedRequestBuilder(t *testing.T) {
 				expected string
 			}{
 				{"http://host", "/path", "http://host/path"},
-				{"http://host/", "/path", "http://host//path"},
-				{"http://host", "path", "http://hostpath"},
+				{"http://host/", "/path", "http://host/path"},
+				{"http://host", "path", "http://host/path"},
+				{"https://api.deepseek.com/v1", "chat/completions", "https://api.deepseek.com/v1/chat/completions"},
 			}
 
 			for _, tc := range testCases {

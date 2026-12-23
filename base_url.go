@@ -1,5 +1,7 @@
 package deepseek
 
+import "strings"
+
 func resolveBaseURL(customBaseURL, fallback string) string {
 	if customBaseURL == "" {
 		return fallback
@@ -15,4 +17,11 @@ func resolveBetaBaseURL(customBaseURL string) string {
 	default:
 		return customBaseURL
 	}
+}
+
+// resolveToolBaseURL returns the API root for the /v1/tools endpoints.
+// A trailing "/v1", as in the BaseURL constant, is dropped so the path is not doubled.
+func resolveToolBaseURL(customBaseURL string) string {
+	baseURL := strings.TrimSuffix(resolveBaseURL(customBaseURL, "https://api.deepseek.com/"), "/")
+	return strings.TrimSuffix(baseURL, "/v1") + "/"
 }
