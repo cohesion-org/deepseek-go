@@ -36,6 +36,9 @@ deepseek-go currently uses `go 1.26.0`
 - **External Providers**: OpenRouter, Azure, Ollama, and any OpenAI-compatible endpoint.
 - **Search & Fetch**: Web search and page-to-Markdown fetching through the standalone tool APIs.
 - **OCR**: Recognize the text in PDF, Office and image files.
+- **Web Tools**: Web search and URL reading run by DeepSeek inside a chat, with citations.
+- **Files**: Upload, list and delete files, and reference them in a chat.
+- **Safety Check**: Content review of the input and output of a chat.
 - **Speech to Text**: Transcribe WAV or Ogg Opus audio.
 - **Balance & Models**: Check account balance and list available models.
 - **Text to Speech**: Stream WAV or PCM audio from text via `CreateSpeech`.
@@ -856,6 +859,102 @@ if err != nil {
 }
 fmt.Println(page.Content) // Markdown
 ```
+</details>
+
+<details>
+<summary> Web search and URL reading in a chat (Web Tools) </summary>
+
+DeepSeek runs these tools itself; your code does not execute anything. Unlike Search & Fetch, they are part of a chat completion.
+
+```go
+client := deepseek.NewClient(os.Getenv("DEEPSEEK_API_KEY"))
+ctx := context.Background()
+
+request := &deepseek.ChatCompletionRequest{
+	Model: deepseek.DeepSeekFlash,
+	Tools: []deepseek.Tool{
+		{Type: deepseek.ToolTypeWebSearch},
+		{Type: deepseek.ToolTypeReadURL},
+	},
+	// Thinking is on by default, which turns web search into a longer deep thinking search.
+	Thinking: &deepseek.ThinkingConfig{Type: "disabled"},
+	Messages: []deepseek.ChatCompletionMessage{
+		{Role: deepseek.ChatMessageRoleUser, Content: "Summarize https://example.com in one sentence."},
+	},
+}
+response, err := client.CreateChatCompletion(ctx, request)
+if err != nil {
+	log.Fatalf("error: %v", err)
+}
+message := response.Choices[0].Message
+fmt.Println(message.Content, message.Annotations)
+
+// For the next turn, pass the reply back with its ServerToolCalls unchanged.
+reply, err := deepseek.MapMessageToChatCompletionMessage(message)
+if err != nil {
+	log.Fatalf("error: %v", err)
+}
+request.Messages = append(request.Messages, reply,
+	deepseek.ChatCompletionMessage{Role: deepseek.ChatMessageRoleUser, Content: "Quote its first sentence."})
+```
+
+In a stream, `Choices[i].ServerToolEvent` reports the progress of each call, and the last chunk carries `ServerToolCalls` and `Annotations`.
+</details>
+
+<details>
+<summary> Files: upload a file and ask about it </summary>
+
+Use `FilePurposeUserData` for images, plain text, spreadsheets and ebooks, and `FilePurposeTextRecognition` or `FilePurposeRichLayoutRecognition` for PDF, Word and PowerPoint files (billed per page).
+
+```go
+client := deepseek.NewClient(os.Getenv("DEEPSEEK_API_KEY"))
+ctx := context.Background()
+
+file, err := client.UploadFile(ctx, &deepseek.FileUploadRequest{
+	File:     strings.NewReader("The secret word is pelican."),
+	FileName: "note.txt",
+	Purpose:  deepseek.FilePurposeUserData,
+})
+if err != nil {
+	log.Fatalf("error: %v", err)
+}
+
+response, err := client.CreateChatCompletionWithImage(ctx, &deepseek.ChatCompletionRequestWithImage{
+	Model: deepseek.DeepSeekFlash,
+	Messages: []deepseek.ChatCompletionMessageWithImage{{
+		Role: deepseek.ChatMessageRoleUser,
+		Content: []deepseek.ContentItem{
+			{Type: "file", FileID: file.ID},
+			{Type: "text", Text: "What is the secret word?"},
+		},
+	}},
+})
+if err != nil {
+	log.Fatalf("error: %v", err)
+}
+fmt.Println(response.Choices[0].Message.Content)
+
+// Also available: client.ListFiles, client.GetFile.
+if _, err := client.DeleteFile(ctx, file.ID); err != nil {
+	log.Fatalf("error: %v", err)
+}
+```
+</details>
+
+<details>
+<summary> Safety Check </summary>
+
+```go
+request := &deepseek.ChatCompletionRequest{
+	Model:       deepseek.DeepSeekFlash,
+	SafetyCheck: &deepseek.SafetyCheck{Level: deepseek.SafetyLevelHigh},
+	Messages: []deepseek.ChatCompletionMessage{
+		{Role: deepseek.ChatMessageRoleUser, Content: "Hello"},
+	},
+}
+```
+
+A refused response has `FinishReason` `"content_filter"` and empty content. In a stream the refusal can come after text was already sent, so remove that text when it does.
 </details>
 
 <details>

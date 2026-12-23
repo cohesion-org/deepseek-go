@@ -1,6 +1,7 @@
 package deepseek
 
 import (
+	"encoding/json"
 	"errors"
 
 	"github.com/cohesion-org/deepseek-go/constants"
@@ -33,6 +34,7 @@ type ChatCompletionMessage struct {
 	ToolCallID       string     `json:"tool_call_id,omitempty"`      // Tool call that this message is responding to.
 	ToolCalls        []ToolCall `json:"tool_calls,omitempty"`        // Optional tool calls.
 
+	ServerToolCalls []ServerToolStep `json:"server_tool_calls,omitempty"` // Web tool calls of an earlier reply, passed back unchanged.
 }
 
 // FunctionParameters defines the parameters for a function.
@@ -54,6 +56,17 @@ type Function struct {
 type Tool struct {
 	Type     string   `json:"type"`     // The type of the tool, e.g., "function" (required).
 	Function Function `json:"function"` // The function details (required).
+}
+
+// MarshalJSON omits "function" for a tool that has none, such as the web tools.
+func (t Tool) MarshalJSON() ([]byte, error) {
+	type alias Tool
+	if t.Type == "function" || t.Function != (Function{}) {
+		return json.Marshal(alias(t))
+	}
+	return json.Marshal(struct {
+		Type string `json:"type"`
+	}{t.Type})
 }
 
 // ToolChoice defines the structure for a tool choice.
@@ -101,4 +114,5 @@ type ChatCompletionRequest struct {
 	JSONMode         bool                    `json:"json,omitempty"`              // [deepseek-go feature] Optional: Enable JSON mode. If you're using the JSON mode, please mention "json" anywhere in your prompt, and also include the JSON schema in the request.
 	EnableThinking   bool                    `json:"enable_thinking,omitempty"`   // Legacy convenience flag. Library requests normalize this to top-level "thinking": {"type":"enabled"}.
 	ExtraFields      map[string]interface{}  `json:"extra_fields,omitempty"`      // Legacy passthrough fields. Library requests merge these into the top-level payload.
+	SafetyCheck      *SafetyCheck            `json:"safety_check,omitempty"`      // Optional: content safety review level.
 }

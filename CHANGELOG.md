@@ -12,6 +12,11 @@ All notable changes to this project will be documented in this file.
 - New example: ocr
 - Speech to Text API support via `Client.Transcribe`
 - New example: asr
+- Web tools in chat completions (`ToolTypeWebSearch`, `ToolTypeReadURL`), with `ServerToolCalls`, `Annotations`, `ServerToolEvent` and `Usage.ServerToolUse`
+- Content safety review via `SafetyCheck`, with `Message.Refusal` and `CompletionTokensDetails.SafetyTokens`
+- Files API: `UploadFile`, `ListFiles`, `GetFile`, `DeleteFile`
+- File input in chat via the `FileID`, `FileData` and `FileName` fields of `ContentItem`
+- New examples: web_tools, files
 
 ### Changed
 - `DeepSeekV4Flash` is deprecated: DeepSeek retired it on 2026-09-10 and routes it to `deepseek-flash`. Docs and examples use `DeepSeekFlash`
@@ -20,6 +25,7 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 - Base URLs work with or without a trailing slash, including the exported `BaseURL` constant
+- A chat generation failure (status 200 with an `error` body, or an `error` stream chunk) is returned as `*APIError`
 
 ### Known issues
 - OCR on a page with no text can return one character repeated until the output limit (`FinishReason` `"length"`)

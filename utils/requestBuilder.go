@@ -114,6 +114,21 @@ func (rb *AuthedRequest) BuildGet(ctx context.Context) (*http.Request, error) {
 	return req, nil
 }
 
+// BuildDelete constructs the HTTP request [Method:Delete].
+func (rb *AuthedRequest) BuildDelete(ctx context.Context) (*http.Request, error) {
+	if rb.BaseURL == "" || rb.Path == "" {
+		return nil, fmt.Errorf("BaseURL or path not set")
+	}
+
+	url := joinURL(rb.BaseURL, rb.Path)
+	req, err := http.NewRequestWithContext(ctx, http.MethodDelete, url, nil)
+	if err != nil {
+		return nil, fmt.Errorf("error creating request: %w", err)
+	}
+	req.Header.Set("Authorization", "Bearer "+rb.AuthToken)
+	return req, nil
+}
+
 // FormField is a name/value pair of a multipart/form-data request.
 type FormField struct {
 	Name  string
