@@ -10,7 +10,11 @@ All notable changes to this project will be documented in this file.
 - Text to Speech API client (`CreateSpeech`, `SpeechRequest`, voice and format constants). Full-text mode only; WebSocket streaming is not supported yet
 - OCR API client: `Client.OCR` (`/v1/tools/ocr`), with streamed multipart uploads
 - Speech to Text API client: `Client.Transcribe` (`/v1/tools/asr`)
-- New examples: search, ocr, asr, tts
+- Web tools in chat completions (`ToolTypeWebSearch`, `ToolTypeReadURL`), with `ServerToolCalls`, `Annotations`, `ServerToolEvent` and `Usage.ServerToolUse`
+- Content safety review via `SafetyCheck`, with `Message.Refusal` and `CompletionTokensDetails.SafetyTokens`
+- Files API: `UploadFile`, `ListFiles`, `GetFile`, `DeleteFile`
+- File input in chat via the `FileID`, `FileData` and `FileName` fields of `ContentItem`
+- New examples: search, ocr, asr, tts, web_tools, files
 
 ### Changed
 - `DeepSeekV4Flash` is deprecated: DeepSeek retired it on 2026-09-10 and routes it to `deepseek-flash`. Docs and examples use `DeepSeekFlash`
@@ -20,6 +24,7 @@ All notable changes to this project will be documented in this file.
 ### Fixed
 - Base URLs work with or without a trailing slash, including the exported `BaseURL` constant
 - Chat and FIM streams accept SSE `data:` lines without a space after the colon, including `data:[DONE]` (#85)
+- A chat generation failure (status 200 with an `error` body, or an `error` stream chunk) is returned as `*APIError`
 
 ### Security
 - `buger/jsonparser` upgraded to v1.1.2 (DoS fix)
