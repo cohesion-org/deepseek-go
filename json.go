@@ -1,8 +1,11 @@
 package deepseek
 
 import (
+	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"strings"
 )
 
@@ -145,83 +148,31 @@ func (je *JSONExtractor) extractBetween(content, start, end string) string {
 	return ""
 }
 
-// findJSONInText attempts to find valid JSON objects or arrays in text
+// findJSONInText finds the first JSON object, or array with objects in it, in text.
+// An array without objects, which can be a citation like [1], is used if there is neither.
 func (je *JSONExtractor) findJSONInText(content string) string {
-	// Find potential JSON start
-	var start, end int
-	var found bool
-
-	// Try to find JSON object
-	start = strings.Index(content, "{")
-	if start != -1 {
-		end = je.findMatchingBrace(content[start:])
-		if end != -1 {
-			found = true
-			end += start
-		}
-	}
-
-	// If no object found, try to find JSON array
-	if !found {
-		start = strings.Index(content, "[")
-		if start != -1 {
-			end = je.findMatchingBracket(content[start:])
-			if end != -1 {
-				found = true
-				end += start
-			}
-		}
-	}
-
-	if !found {
-		return ""
-	}
-
-	result := content[start : end+1]
-	if json.Valid([]byte(result)) {
-		return result
-	}
-	return ""
-}
-
-// findMatchingBrace finds the matching closing brace for a JSON object
-func (je *JSONExtractor) findMatchingBrace(content string) int {
-	if !strings.HasPrefix(content, "{") {
-		return -1
-	}
-
-	depth := 0
+	var plainArray string
 	for i, char := range content {
-		switch char {
-		case '{':
-			depth++
-		case '}':
-			depth--
-			if depth == 0 {
-				return i
-			}
+		if char != '{' && char != '[' {
+			continue
+		}
+
+		var value json.RawMessage
+		err := json.NewDecoder(strings.NewReader(content[i:])).Decode(&value)
+		if errors.Is(err, io.ErrUnexpectedEOF) {
+			// The JSON is cut off, so what follows is only a part of it.
+			break
+		}
+		if err != nil {
+			continue
+		}
+
+		if bytes.IndexByte(value, '{') != -1 {
+			return string(value)
+		}
+		if plainArray == "" {
+			plainArray = string(value)
 		}
 	}
-	return -1
-}
-
-// findMatchingBracket finds the matching closing bracket for a JSON array
-func (je *JSONExtractor) findMatchingBracket(content string) int {
-	if !strings.HasPrefix(content, "[") {
-		return -1
-	}
-
-	depth := 0
-	for i, char := range content {
-		switch char {
-		case '[':
-			depth++
-		case ']':
-			depth--
-			if depth == 0 {
-				return i
-			}
-		}
-	}
-	return -1
+	return plainArray
 }
