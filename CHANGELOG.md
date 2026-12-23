@@ -2,16 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
-## [Unreleased]
+## [1.5.0] - 2026-12-23
 
 ### Added
 - `DeepSeekFlash` model constant (`deepseek-flash`, DeepSeek V4.1 Flash)
 - Search & Fetch API clients: `Client.Search` (`/v1/tools/search`) and `Client.Fetch` (`/v1/tools/fetch`)
 - Text to Speech API client (`CreateSpeech`, `SpeechRequest`, voice and format constants). Full-text mode only; WebSocket streaming is not supported yet
-- OCR API support via `Client.OCR`
-- New example: ocr
-- Speech to Text API support via `Client.Transcribe`
-- New example: asr
+- OCR API client: `Client.OCR` (`/v1/tools/ocr`), with streamed multipart uploads
+- Speech to Text API client: `Client.Transcribe` (`/v1/tools/asr`)
+- New examples: search, ocr, asr, tts
 
 ### Changed
 - `DeepSeekV4Flash` is deprecated: DeepSeek retired it on 2026-09-10 and routes it to `deepseek-flash`. Docs and examples use `DeepSeekFlash`
@@ -20,6 +19,10 @@ All notable changes to this project will be documented in this file.
 
 ### Fixed
 - Base URLs work with or without a trailing slash, including the exported `BaseURL` constant
+- Chat and FIM streams accept SSE `data:` lines without a space after the colon, including `data:[DONE]` (#85)
+
+### Security
+- `buger/jsonparser` upgraded to v1.1.2 (DoS fix)
 
 ### Known issues
 - OCR on a page with no text can return one character repeated until the output limit (`FinishReason` `"length"`)
