@@ -12,6 +12,12 @@
 //   - Advanced Features: Support for Fill-In-the-Middle (FIM) completions, JSON mode for structured outputs,
 //     function calling, and image processing capabilities.
 //
+//   - Web Tools and Safety: Let the model search the web and read URLs (ToolTypeWebSearch, ToolTypeReadURL),
+//     reference uploaded files in chat, and enable content safety review (SafetyCheck).
+//
+//   - Tool APIs: Search and Fetch, OCR, Speech to Text (Transcribe), Text to Speech (CreateSpeech) and the
+//     Files API (UploadFile, ListFiles, GetFile, DeleteFile).
+//
 // - Token Management: Track token usage and estimate token counts for requests.
 //
 //   - Flexible Configuration: Customize client behavior with options for base URLs, timeouts, HTTP clients,

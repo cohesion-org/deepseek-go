@@ -41,13 +41,15 @@ make test-short # skip long-running tests
 make test-race  # race detection
 ```
 
-Tests use the built-in mock DeepSeek server (`internal/testutil/mock_api.go`) — no API key required for offline tests.
+Tests use the built-in mock DeepSeek server (`internal/testutil/mock_api.go`) or an `httptest` server in the test file — no API key required for offline tests.
 
 Live integration tests require `DEEPSEEK_LIVE_TESTS=1` and a valid API key:
 
 ```sh
 DEEPSEEK_LIVE_TESTS=1 go test -v -tags=integration ./...
 ```
+
+Live tests are billed. When you add a feature, put its live tests in their own `*_live_test.go` file with the `//go:build integration` tag, and run only those with `-run`.
 
 ## Pull Request Process
 
