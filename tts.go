@@ -66,7 +66,7 @@ func (c *Client) CreateSpeech(
 	}
 
 	req, err := utils.NewRequestBuilder(c.AuthToken).
-		SetBaseURL(resolveBaseURL(c.BaseURL, "https://api.deepseek.com/")).
+		SetBaseURL(resolveToolBaseURL(c.BaseURL)).
 		SetPath("v1/tools/tts").
 		SetBodyFromStruct(request).
 		BuildStream(ctx)
