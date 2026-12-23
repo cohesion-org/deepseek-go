@@ -36,6 +36,7 @@ deepseek-go currently uses `go 1.26.0`
 - **External Providers**: OpenRouter, Azure, Ollama, and any OpenAI-compatible endpoint.
 - **Search & Fetch**: Web search and page-to-Markdown fetching through the standalone tool APIs.
 - **OCR**: Recognize the text in PDF, Office and image files.
+- **Speech to Text**: Transcribe WAV or Ogg Opus audio.
 - **Balance & Models**: Check account balance and list available models.
 - **Text to Speech**: Stream WAV or PCM audio from text via `CreateSpeech`.
 - **Token Estimation**: Client-side token counting for Chinese and English text.
@@ -932,6 +933,31 @@ A page with no text (a blank page or a plain image) can come back as one charact
 		// FinishReason "length" means the text of the page is truncated.
 		fmt.Println(page.Index, page.FinishReason, page.Text)
 	}
+```
+
+</details>
+
+<details>
+<summary> Speech to Text </summary>
+
+```go
+	// 16-bit PCM WAV or Ogg Opus, up to 8 MiB and 120 seconds.
+	file, err := os.Open("speech.wav")
+	if err != nil {
+		log.Fatalf("error: %v", err)
+	}
+	defer file.Close()
+
+	client := deepseek.NewClient(os.Getenv("DEEPSEEK_API_KEY"))
+	response, err := client.Transcribe(context.Background(), &deepseek.TranscriptionRequest{
+		File:     file,
+		FileName: "speech.wav",
+	})
+	if err != nil {
+		log.Fatalf("error: %v", err)
+	}
+
+	fmt.Println(response.Text, response.DurationMs)
 ```
 
 </details>

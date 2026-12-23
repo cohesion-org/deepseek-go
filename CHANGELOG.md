@@ -9,6 +9,8 @@ All notable changes to this project will be documented in this file.
 - Text to Speech API client (`CreateSpeech`, `SpeechRequest`, voice and format constants). Full-text mode only; WebSocket streaming is not supported yet
 - OCR API support via `Client.OCR`
 - New example: ocr
+- Speech to Text API support via `Client.Transcribe`
+- New example: asr
 
 ### Fixed
 - Base URLs work with or without a trailing slash, including the exported `BaseURL` constant
