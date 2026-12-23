@@ -6,6 +6,7 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 - Search & Fetch API clients: `Client.Search` (`/v1/tools/search`) and `Client.Fetch` (`/v1/tools/fetch`)
+- Text to Speech API client (`CreateSpeech`, `SpeechRequest`, voice and format constants). Full-text mode only; WebSocket streaming is not supported yet
 
 ### Fixed
 - Base URLs work with or without a trailing slash, including the exported `BaseURL` constant
