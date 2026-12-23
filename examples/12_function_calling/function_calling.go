@@ -52,7 +52,7 @@ func FunctionCalling(userMessage string) {
 	client := deepseek.NewClient(os.Getenv("DEEPSEEK_API_KEY"))
 
 	request := &deepseek.ChatCompletionRequest{
-		Model: deepseek.DeepSeekV4Flash,
+		Model: deepseek.DeepSeekFlash,
 		Messages: []deepseek.ChatCompletionMessage{
 			{Role: deepseek.ChatMessageRoleUser, Content: userMessage},
 		},

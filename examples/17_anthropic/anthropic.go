@@ -70,7 +70,7 @@ func Anthropic() {
 
 	// Streaming example
 	streamReq := &deepseek.AnthropicRequest{
-		Model:     deepseek.DeepSeekV4Flash,
+		Model:     deepseek.DeepSeekFlash,
 		MaxTokens: 128,
 		Messages: []deepseek.AnthropicMessage{
 			{

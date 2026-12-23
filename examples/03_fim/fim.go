@@ -13,7 +13,7 @@ import (
 func FIM() {
 	client := deepseek.NewClient(os.Getenv("DEEPSEEK_API_KEY"))
 	request := &deepseek.FIMCompletionRequest{
-		Model:  deepseek.DeepSeekV4Flash,
+		Model:  deepseek.DeepSeekFlash,
 		Prompt: "def add(a, b):",
 	}
 	ctx := context.Background()

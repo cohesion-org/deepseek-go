@@ -290,14 +290,14 @@ func NewAnthropicClient(authToken string) *AnthropicClient {
 
 // MapClaudeModelToDeepSeek maps Claude model names to DeepSeek models.
 // - claude-opus* -> deepseek-v4-pro
-// - claude-haiku* or claude-sonnet* -> deepseek-v4-flash
+// - claude-haiku* or claude-sonnet* -> deepseek-flash
 // Unrecognized names are returned unchanged.
 func MapClaudeModelToDeepSeek(model string) string {
 	if strings.HasPrefix(model, "claude-opus") {
 		return "deepseek-v4-pro"
 	}
 	if strings.HasPrefix(model, "claude-haiku") || strings.HasPrefix(model, "claude-sonnet") {
-		return "deepseek-v4-flash"
+		return "deepseek-flash"
 	}
 	return model
 }

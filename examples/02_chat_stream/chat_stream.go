@@ -15,7 +15,7 @@ import (
 func Streaming() {
 	client := deepseek.NewClient(os.Getenv("DEEPSEEK_API_KEY"))
 	request := &deepseek.StreamChatCompletionRequest{
-		Model: deepseek.DeepSeekV4Flash,
+		Model: deepseek.DeepSeekFlash,
 		Messages: []deepseek.ChatCompletionMessage{
 			{Role: deepseek.ChatMessageRoleUser, Content: "Just testing if the streaming feature is working or not!"},
 		},

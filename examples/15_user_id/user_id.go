@@ -34,7 +34,7 @@ func UserID() {
 
 	for _, u := range users {
 		req := &deepseek.ChatCompletionRequest{
-			Model:  deepseek.DeepSeekV4Flash,
+			Model:  deepseek.DeepSeekFlash,
 			UserID: u.id,
 			Messages: []deepseek.ChatCompletionMessage{
 				{Role: deepseek.ChatMessageRoleUser, Content: u.question},
