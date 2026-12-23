@@ -144,8 +144,14 @@ func TestSearchAndFetch_DefaultURL(t *testing.T) {
 	_, err = client.Fetch(context.Background(), &deepseek.FetchRequest{URL: "u"})
 	require.Error(t, err)
 
+	client = deepseek.NewClient("test-token", deepseek.BaseURL)
+	client.HTTPClient = doer
+	_, err = client.Search(context.Background(), &deepseek.SearchRequest{Query: "q"})
+	require.Error(t, err)
+
 	assert.Equal(t, []string{
 		"https://api.deepseek.com/v1/tools/search",
 		"https://api.deepseek.com/v1/tools/fetch",
+		"https://api.deepseek.com/v1/tools/search",
 	}, got)
 }

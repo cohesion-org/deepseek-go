@@ -89,7 +89,7 @@ func (c *Client) postTool(ctx context.Context, path string, request, response in
 	defer tcancel()
 
 	req, err := utils.NewRequestBuilder(c.AuthToken).
-		SetBaseURL(resolveBaseURL(c.BaseURL, "https://api.deepseek.com/")).
+		SetBaseURL(resolveToolBaseURL(c.BaseURL)).
 		SetPath(path).
 		SetBodyFromStruct(request).
 		Build(ctx)
