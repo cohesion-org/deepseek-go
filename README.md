@@ -1082,7 +1082,7 @@ You can find all information about it at [Ollama Docs](/examples/ollama.md).
 
 1. Copy the example environment file:
    ```bash
-   cp .env.example .env
+   cp env.example .env
    ```
 
 2. Add your DeepSeek API key to `.env` if you plan to run live integration tests:
@@ -1117,6 +1117,11 @@ The tests are organized into several files and folders:
 <!-- - `errors_test.go`: Tests the error handler -->
 - `requestHandler_test.go`: Tests for the request handler
 - `responseHandler_test.go`: Tests for the response handler
+- `base_url_test.go`, `stream_sse_test.go`: Base URL resolution and SSE parsing
+- `search_test.go`, `ocr_test.go`, `asr_test.go`, `tts_test.go`: Search & Fetch, OCR, Speech to Text and Text to Speech
+- `server_tools_test.go`, `files_test.go`: Web tools, safety check, file input and the Files API
+
+Live tests (build tag `integration`): `integration_live_api_test.go` covers chat, streaming and FIM; `search_live_test.go`, `ocr_live_test.go`, `asr_live_test.go`, `tts_live_test.go` and `chat_tools_live_test.go` cover the tool APIs and web tools.
 
 ### Utils Package
 - `utils/requestBuilder_test.go`: Tests for the request builder
@@ -1158,6 +1163,11 @@ The tests are organized into several files and folders:
    Notes:
    `TEST_DEEPSEEK_API_KEY` or `DEEPSEEK_API_KEY` is required for the DeepSeek integration tests.
    `OPENROUTER_API_KEY` is also required for the image/OpenRouter integration tests.
+
+   Live tests are billed. To run only one feature's live tests, add a `-run` filter:
+   ```bash
+   DEEPSEEK_LIVE_TESTS=1 go test -v -tags=integration -run 'TestIntegration(Search|Fetch)$' .
+   ```
 
 6. Use the Makefile shortcuts:
    ```bash
