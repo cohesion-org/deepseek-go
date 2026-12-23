@@ -4,9 +4,15 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
+	"mime"
+	"mime/multipart"
 	"net/http"
+	"strings"
 	"testing"
+	"testing/iotest"
 
 	utils "github.com/cohesion-org/deepseek-go/utils"
 	"github.com/stretchr/testify/assert"
@@ -180,5 +186,66 @@ func TestAuthedRequestBuilder(t *testing.T) {
 				})
 			}
 		})
+	})
+}
+
+func TestBuildMultipart(t *testing.T) {
+	const (
+		testToken   = "test-token-123"
+		testBaseURL = "https://api.example.com"
+		testPath    = "/v1/upload"
+	)
+
+	newBuilder := func() *utils.AuthedRequest {
+		return utils.NewRequestBuilder(testToken).SetBaseURL(testBaseURL).SetPath(testPath)
+	}
+
+	t.Run("fields in order then file", func(t *testing.T) {
+		req, err := newBuilder().BuildMultipart(context.Background(),
+			[]utils.FormField{{Name: "b", Value: "2"}, {Name: "a", Value: "1"}},
+			utils.FormFile{FieldName: "file", FileName: "doc.pdf", Reader: strings.NewReader("content")})
+		require.NoError(t, err)
+		assert.Equal(t, http.MethodPost, req.Method)
+		assert.Equal(t, testBaseURL+testPath, req.URL.String())
+		assert.Equal(t, "Bearer "+testToken, req.Header.Get("Authorization"))
+
+		mediaType, params, err := mime.ParseMediaType(req.Header.Get("Content-Type"))
+		require.NoError(t, err)
+		assert.Equal(t, "multipart/form-data", mediaType)
+
+		reader := multipart.NewReader(req.Body, params["boundary"])
+		var parts []string
+		for {
+			part, err := reader.NextPart()
+			if errors.Is(err, io.EOF) {
+				break
+			}
+			require.NoError(t, err)
+			value, err := io.ReadAll(part)
+			require.NoError(t, err)
+			parts = append(parts, part.FormName()+"|"+part.FileName()+"|"+string(value))
+		}
+		assert.Equal(t, []string{"b||2", "a||1", "file|doc.pdf|content"}, parts)
+	})
+
+	t.Run("file read error reaches the body reader", func(t *testing.T) {
+		readErr := errors.New("disk gone")
+		req, err := newBuilder().BuildMultipart(context.Background(), nil,
+			utils.FormFile{FieldName: "file", FileName: "doc.pdf", Reader: iotest.ErrReader(readErr)})
+		require.NoError(t, err)
+
+		_, err = io.ReadAll(req.Body)
+		assert.ErrorIs(t, err, readErr)
+	})
+
+	t.Run("missing reader", func(t *testing.T) {
+		_, err := newBuilder().BuildMultipart(context.Background(), nil, utils.FormFile{FieldName: "file"})
+		assert.ErrorContains(t, err, "file reader not set")
+	})
+
+	t.Run("missing path", func(t *testing.T) {
+		_, err := utils.NewRequestBuilder(testToken).SetBaseURL(testBaseURL).
+			BuildMultipart(context.Background(), nil, utils.FormFile{Reader: strings.NewReader("")})
+		assert.ErrorContains(t, err, "BaseURL or path not set")
 	})
 }
