@@ -24,6 +24,11 @@ type ContentItem struct {
 	Type  string        `json:"type"`                // Type of content (e.g., "text", "image_url")
 	Text  string        `json:"text,omitempty"`      // Text content (if type is "text")
 	Image *ImageContent `json:"image_url,omitempty"` // Image content (if type is "image_url")
+
+	// A "file" part takes FileID, or FileData with an optional FileName.
+	FileID   string `json:"file_id,omitempty"`   // ID of a file uploaded with UploadFile.
+	FileData string `json:"file_data,omitempty"` // Base64 encoded image.
+	FileName string `json:"filename,omitempty"`  // Name of the FileData image.
 }
 
 // ChatCompletionMessageWithImage represents a message in the chat completion request. It's not a deepseek feature, it's added to support images (files in the future).
@@ -34,6 +39,8 @@ type ChatCompletionMessageWithImage struct {
 	ReasoningContent string     `json:"reasoning_content,omitempty"` // Reasoning content
 	ToolCallID       string     `json:"tool_call_id,omitempty"`      // ID of the tool call
 	ToolCalls        []ToolCall `json:"tool_calls,omitempty"`        // List of tool calls
+
+	ServerToolCalls []ServerToolStep `json:"server_tool_calls,omitempty"` // Web tool calls of an earlier reply
 }
 
 // ChatCompletionRequestWithImage defines the structure for a chat completion request with image input.
@@ -54,6 +61,7 @@ type ChatCompletionRequestWithImage struct {
 	ReasoningEffort  string                           `json:"reasoning_effort,omitempty"`
 	UserID           string                           `json:"user_id,omitempty"`
 	JSONMode         bool                             `json:"json,omitempty"`              // [deepseek-go feature] Optional: Enable JSON mode. If you're using the JSON mode, please mention "json" anywhere in your prompt, and also include the JSON schema in the request.
+	SafetyCheck      *SafetyCheck                     `json:"safety_check,omitempty"`      // Optional: content safety review level.
 }
 
 // StreamChatCompletionRequestWithImage represents the request body for a streaming chat completion API call with image support.
@@ -74,6 +82,7 @@ type StreamChatCompletionRequestWithImage struct {
 	TopLogProbs      int                              `json:"top_logprobs,omitempty"`      // Optional: Number of top tokens with log probabilities, <= 20
 	ReasoningEffort  string                           `json:"reasoning_effort,omitempty"`
 	UserID           string                           `json:"user_id,omitempty"`
+	SafetyCheck      *SafetyCheck                     `json:"safety_check,omitempty"`      // Optional: content safety review level.
 }
 
 // CreateChatCompletionWithImage sends a chat completion request with image content and returns the response.

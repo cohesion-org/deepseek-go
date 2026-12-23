@@ -26,6 +26,8 @@ This directory contains various examples demonstrating different capabilities of
 | 19 | **[OCR](19_ocr/ocr.go)** | Recognize the text in documents and images. |
 | 20 | **[Speech to Text](20_asr/asr.go)** | Transcribe WAV or Ogg Opus audio. |
 | 21 | **[Text to Speech](21_tts/tts.go)** | Converts text to speech and saves the streamed audio as `speech.wav`. |
+| 22 | **[Web Tools](22_web_tools/web_tools.go)** | Web search and URL reading run by DeepSeek in a chat, a follow-up turn and the safety check. |
+| 23 | **[Files](23_files/files.go)** | Upload a file, ask about it in a chat and delete it. |
 
 # Ollama
 Ollama docs are located [here](./ollama.md).

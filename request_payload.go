@@ -26,6 +26,7 @@ func normalizeChatCompletionPayload(request *ChatCompletionRequest) (map[string]
 		UserID           string                  `json:"user_id,omitempty"`
 		JSONMode         bool                    `json:"json,omitempty"`
 		Thinking         *ThinkingConfig         `json:"thinking,omitempty"`
+		SafetyCheck      *SafetyCheck            `json:"safety_check,omitempty"`
 	}{
 		Model:            request.Model,
 		Messages:         request.Messages,
@@ -44,6 +45,7 @@ func normalizeChatCompletionPayload(request *ChatCompletionRequest) (map[string]
 		UserID:           request.UserID,
 		JSONMode:         request.JSONMode,
 		Thinking:         request.Thinking,
+		SafetyCheck:      request.SafetyCheck,
 	}
 
 	return finalizePayload(payload, request.ExtraFields, request.EnableThinking)
@@ -69,6 +71,7 @@ func normalizeStreamChatCompletionPayload(request *StreamChatCompletionRequest) 
 		ReasoningEffort  string                  `json:"reasoning_effort,omitempty"`
 		UserID           string                  `json:"user_id,omitempty"`
 		Thinking         *ThinkingConfig         `json:"thinking,omitempty"`
+		SafetyCheck      *SafetyCheck            `json:"safety_check,omitempty"`
 	}{
 		Stream:           request.Stream,
 		StreamOptions:    request.StreamOptions,
@@ -88,6 +91,7 @@ func normalizeStreamChatCompletionPayload(request *StreamChatCompletionRequest) 
 		ReasoningEffort:  request.ReasoningEffort,
 		UserID:           request.UserID,
 		Thinking:         request.Thinking,
+		SafetyCheck:      request.SafetyCheck,
 	}
 
 	return finalizePayload(payload, request.ExtraFields, request.EnableThinking)

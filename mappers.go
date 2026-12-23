@@ -31,5 +31,6 @@ func MapMessageToChatCompletionMessage(m Message) (ChatCompletionMessage, error)
 		Content:          m.Content,
 		ReasoningContent: m.ReasoningContent,
 		ToolCalls:        m.ToolCalls,
+		ServerToolCalls:  m.ServerToolCalls,
 	}, nil
 }

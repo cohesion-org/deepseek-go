@@ -47,6 +47,10 @@ type Message struct {
 	Content          string     `json:"content"`                     // Content of the message.
 	ReasoningContent string     `json:"reasoning_content,omitempty"` // Optional reasoning content.
 	ToolCalls        []ToolCall `json:"tool_calls,omitempty"`        // Optional tool calls.
+
+	ServerToolCalls []ServerToolStep `json:"server_tool_calls,omitempty"` // Web tool calls, to pass back in the next turn.
+	Annotations     []Annotation     `json:"annotations,omitempty"`       // Citations of the answer.
+	Refusal         string           `json:"refusal,omitempty"`           // Names the images blocked by the safety review.
 }
 
 // UnmarshalJSON supports both "reasoning_content" and "reasoning" fields.
@@ -96,6 +100,7 @@ type Usage struct {
 	PromptCacheHitTokens    int                     `json:"prompt_cache_hit_tokens"`            // Number of tokens served from cache.
 	PromptCacheMissTokens   int                     `json:"prompt_cache_miss_tokens"`           // Number of tokens not served from cache.
 	CompletionTokensDetails CompletionTokensDetails `json:"completion_tokens_details,omitempty"` // Token counts broken down by completion subtype.
+	ServerToolUse           *ServerToolUse          `json:"server_tool_use,omitempty"`           // Web tool call counts.
 }
 
 // HandleChatCompletionResponse parses the response from the chat completion endpoint.
@@ -108,6 +113,13 @@ func HandleChatCompletionResponse(resp *http.Response) (*ChatCompletionResponse,
 	var parsedResponse ChatCompletionResponse
 	if err := json.Unmarshal(body, &parsedResponse); err != nil {
 		return nil, handleAPIError(body)
+	}
+
+	// A generation failure after the answer has started arrives with status 200.
+	if len(parsedResponse.Choices) == 0 {
+		if apiErr := parseGenerationError(resp.StatusCode, body); apiErr != nil {
+			return nil, apiErr
+		}
 	}
 
 	if err := validateChatCompletionResponse(&parsedResponse); err != nil {
@@ -128,6 +140,23 @@ func HandleFIMCompletionRequest(resp *http.Response) (*FIMCompletionResponse, er
 		return nil, handleAPIError(body)
 	}
 	return &parsedResponse, nil
+}
+
+// parseGenerationError returns an *APIError if body reports an error, and nil otherwise.
+func parseGenerationError(statusCode int, body []byte) error {
+	var result struct {
+		Error *struct {
+			Message string `json:"message"`
+		} `json:"error"`
+	}
+	if err := json.Unmarshal(body, &result); err != nil || result.Error == nil {
+		return nil
+	}
+	return &APIError{
+		StatusCode:   statusCode,
+		Message:      result.Error.Message,
+		ResponseBody: string(body),
+	}
 }
 
 // handleAPIError handles API errors by parsing the response body.
