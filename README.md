@@ -34,6 +34,7 @@ deepseek-go currently uses `go 1.26.0`
 - **FIM Completion**: Fill-in-the-Middle completions for code generation, with streaming.
 - **JSON Output**: Structured JSON output with schema extraction via `ResponseFormat`.
 - **External Providers**: OpenRouter, Azure, Ollama, and any OpenAI-compatible endpoint.
+- **OCR**: Recognize the text in PDF, Office and image files.
 - **Balance & Models**: Check account balance and list available models.
 - **Token Estimation**: Client-side token counting for Chinese and English text.
 - **Modular Design**: Reusable components for building, sending, and handling requests and responses.
@@ -823,6 +824,36 @@ request := &deepseek.ChatCompletionRequest{
 ```
 
 Do not include user privacy information (emails, names, PII) in `user_id`.
+
+</details>
+
+<details>
+<summary> OCR: recognize text in documents and images </summary>
+
+```go
+	file, err := os.Open("document.pdf")
+	if err != nil {
+		log.Fatalf("error: %v", err)
+	}
+	defer file.Close()
+
+	// The server may take up to 180 seconds. The default client timeout (5 minutes)
+	// covers this; a smaller WithTimeout can cut off the call.
+	client := deepseek.NewClient(os.Getenv("DEEPSEEK_API_KEY"))
+	response, err := client.OCR(context.Background(), &deepseek.OCRRequest{
+		File:     file,
+		FileName: "document.pdf",
+		Purpose:  deepseek.OCRPurposeTextRecognition, // or deepseek.OCRPurposeRichLayoutRecognition
+	})
+	if err != nil {
+		log.Fatalf("error: %v", err)
+	}
+
+	for _, page := range response.Pages {
+		// FinishReason "length" means the text of the page is truncated.
+		fmt.Println(page.Index, page.FinishReason, page.Text)
+	}
+```
 
 </details>
 

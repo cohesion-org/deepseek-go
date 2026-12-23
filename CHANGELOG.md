@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- OCR API support via `Client.OCR`
+- New example: ocr
+
 ## [1.4.0] - 2026-05-30
 
 ### Added
