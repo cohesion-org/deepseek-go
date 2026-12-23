@@ -830,6 +830,8 @@ Do not include user privacy information (emails, names, PII) in `user_id`.
 <details>
 <summary> OCR: recognize text in documents and images </summary>
 
+A page with no text (a blank page or a plain image) can come back as one character repeated until the output limit, with `FinishReason` set to `"length"`. Check `FinishReason` before using a page's text.
+
 ```go
 	file, err := os.Open("document.pdf")
 	if err != nil {

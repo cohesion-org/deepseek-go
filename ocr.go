@@ -50,6 +50,7 @@ type OCRResponse struct {
 
 // OCR uploads a document or image and returns the recognized text.
 // The server may take up to 180 seconds, so a shorter client timeout can cut off the call.
+// A page with no text can come back as one character repeated until the output limit, with FinishReason "length".
 func (c *Client) OCR(ctx context.Context, request *OCRRequest) (*OCRResponse, error) {
 	if request == nil {
 		return nil, fmt.Errorf("request cannot be nil")
@@ -70,7 +71,7 @@ func (c *Client) OCR(ctx context.Context, request *OCRRequest) (*OCRResponse, er
 	}
 	defer tcancel()
 
-	baseURL := resolveBaseURL(c.BaseURL, "https://api.deepseek.com/")
+	baseURL := resolveToolBaseURL(c.BaseURL)
 
 	req, err := utils.NewRequestBuilder(c.AuthToken).
 		SetBaseURL(baseURL).

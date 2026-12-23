@@ -141,7 +141,7 @@ func (rb *AuthedRequest) BuildMultipart(ctx context.Context, fields []FormField,
 	body, pipe := io.Pipe()
 	writer := multipart.NewWriter(pipe)
 
-	url := fmt.Sprintf("%s%s", rb.BaseURL, rb.Path)
+	url := joinURL(rb.BaseURL, rb.Path)
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, body)
 	if err != nil {
 		return nil, fmt.Errorf("error creating request: %w", err)

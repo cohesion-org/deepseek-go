@@ -8,6 +8,9 @@ All notable changes to this project will be documented in this file.
 - OCR API support via `Client.OCR`
 - New example: ocr
 
+### Known issues
+- OCR on a page with no text can return one character repeated until the output limit (`FinishReason` `"length"`)
+
 ## [1.4.0] - 2026-05-30
 
 ### Added
