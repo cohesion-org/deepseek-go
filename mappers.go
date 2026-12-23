@@ -19,8 +19,8 @@ func MapMessageToChatCompletionMessage(m Message) (ChatCompletionMessage, error)
 		return ChatCompletionMessage{}, errors.New("message role cannot be empty")
 	}
 
-	if m.Content == "" && m.ReasoningContent == "" && len(m.ToolCalls) == 0 {
-		return ChatCompletionMessage{}, errors.New("message content, reasoning content, and tool calls cannot all be empty")
+	if m.Content == "" && m.ReasoningContent == "" && len(m.ToolCalls) == 0 && len(m.ServerToolCalls) == 0 {
+		return ChatCompletionMessage{}, errors.New("message content, reasoning content, tool calls, and server tool calls cannot all be empty")
 	}
 	if !validRoles[m.Role] {
 		return ChatCompletionMessage{}, fmt.Errorf("invalid role: %s. Valid roles are can be found in official deepseek documentation", m.Role)

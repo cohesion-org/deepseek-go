@@ -253,3 +253,14 @@ func TestFileContentItem(t *testing.T) {
 	assert.JSONEq(t, `[{"type":"file","file_id":"file-api-1"},
 		{"type":"file","file_data":"aGk=","filename":"a.png"},{"type":"text","text":"t"}]`, string(got))
 }
+
+// A refused reply has empty content but keeps its server tool calls, which must still be passed back.
+func TestMapMessageToChatCompletionMessage_ServerToolCallsOnly(t *testing.T) {
+	steps := []deepseek.ServerToolStep{{Calls: []deepseek.ServerToolCall{{ID: "srvtoolu_1", Type: deepseek.ToolTypeWebSearch}}}}
+	mapped, err := deepseek.MapMessageToChatCompletionMessage(deepseek.Message{
+		Role:            deepseek.ChatMessageRoleAssistant,
+		ServerToolCalls: steps,
+	})
+	require.NoError(t, err)
+	assert.Equal(t, steps, mapped.ServerToolCalls)
+}
