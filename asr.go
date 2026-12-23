@@ -41,7 +41,7 @@ func (c *Client) Transcribe(ctx context.Context, request *TranscriptionRequest) 
 	}
 	defer tcancel()
 
-	baseURL := resolveBaseURL(c.BaseURL, "https://api.deepseek.com/")
+	baseURL := resolveToolBaseURL(c.BaseURL)
 
 	req, err := utils.NewRequestBuilder(c.AuthToken).
 		SetBaseURL(baseURL).
