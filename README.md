@@ -35,6 +35,7 @@ deepseek-go currently uses `go 1.26.0`
 - **JSON Output**: Structured JSON output with schema extraction via `ResponseFormat`.
 - **External Providers**: OpenRouter, Azure, Ollama, and any OpenAI-compatible endpoint.
 - **Balance & Models**: Check account balance and list available models.
+- **Text to Speech**: Stream WAV or PCM audio from text via `CreateSpeech`.
 - **Token Estimation**: Client-side token counting for Chinese and English text.
 - **Modular Design**: Reusable components for building, sending, and handling requests and responses.
 - **MIT License**: Open-source and free for both personal and commercial use.
@@ -824,6 +825,52 @@ request := &deepseek.ChatCompletionRequest{
 
 Do not include user privacy information (emails, names, PII) in `user_id`.
 
+</details>
+
+<details>
+<summary> Text to Speech </summary>
+
+The audio is streamed as it is synthesized. Only full-text mode is supported; WebSocket streaming is not.
+
+```go
+package main
+
+import (
+	"context"
+	"io"
+	"log"
+	"os"
+
+	deepseek "github.com/cohesion-org/deepseek-go"
+)
+
+func main() {
+	client := deepseek.NewClient(os.Getenv("DEEPSEEK_API_KEY"))
+	ctx := context.Background()
+	audio, err := client.CreateSpeech(ctx, &deepseek.SpeechRequest{
+		Text:    "Hello from DeepSeek.",
+		VoiceID: deepseek.VoiceStella,
+		Format:  deepseek.SpeechFormatWAV,
+	})
+	if err != nil {
+		log.Fatalf("Error creating speech: %v", err)
+	}
+	defer func() { _ = audio.Close() }()
+
+	file, err := os.Create("speech.wav")
+	if err != nil {
+		log.Fatalf("Error creating file: %v", err)
+	}
+
+	if _, err := io.Copy(file, audio); err != nil {
+		log.Fatalf("Error saving speech: %v", err)
+	}
+	if err := file.Close(); err != nil {
+		log.Fatalf("Error saving speech: %v", err)
+	}
+	log.Println("Saved speech.wav")
+}
+```
 </details>
 
 ---

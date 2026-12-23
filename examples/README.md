@@ -22,6 +22,7 @@ This directory contains various examples demonstrating different capabilities of
 | 15 | **[User ID Isolation](15_user_id/user_id.go)** | Multi-tenant isolation using the `user_id` parameter. |
 | 16 | **[Strict Tool Calling](16_strict_tools/strict_tools.go)** | Strict function calling (beta) with automatic `/beta` routing. |
 | 17 | **[Anthropic API](17_anthropic/anthropic.go)** | Anthropic-compatible endpoint with Claude model mapping, thinking, tool use, and streaming. |
+| 21 | **[Text to Speech](21_tts/tts.go)** | Converts text to speech and saves the streamed audio as `speech.wav`. |
 
 # Ollama
 Ollama docs are located [here](./ollama.md).
