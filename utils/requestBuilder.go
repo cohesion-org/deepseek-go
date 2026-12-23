@@ -9,6 +9,7 @@ import (
 	"io"
 	"mime/multipart"
 	"net/http"
+	"strings"
 )
 
 // AuthedRequest represents an authenticated HTTP request.
@@ -58,13 +59,18 @@ func (rb *AuthedRequest) SetBodyFromStruct(data interface{}) *AuthedRequest {
 	return rb
 }
 
+// joinURL joins a base URL and a path with exactly one slash, so a base URL works with or without a trailing slash.
+func joinURL(baseURL, path string) string {
+	return strings.TrimSuffix(baseURL, "/") + "/" + strings.TrimPrefix(path, "/")
+}
+
 // Build constructs the HTTP request [Method:Post].
 func (rb *AuthedRequest) Build(ctx context.Context) (*http.Request, error) {
 	if rb.BaseURL == "" || rb.Path == "" {
 		return nil, fmt.Errorf("BaseURL or path not set")
 	}
 
-	url := fmt.Sprintf("%s%s", rb.BaseURL, rb.Path)
+	url := joinURL(rb.BaseURL, rb.Path)
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(rb.Body))
 	if err != nil {
 		return nil, fmt.Errorf("error creating request: %w", err)
@@ -81,7 +87,7 @@ func (rb *AuthedRequest) BuildStream(ctx context.Context) (*http.Request, error)
 		return nil, fmt.Errorf("BaseURL or path not set")
 	}
 
-	url := fmt.Sprintf("%s%s", rb.BaseURL, rb.Path)
+	url := joinURL(rb.BaseURL, rb.Path)
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(rb.Body))
 	if err != nil {
 		return nil, fmt.Errorf("error creating request: %w", err)
@@ -98,7 +104,7 @@ func (rb *AuthedRequest) BuildGet(ctx context.Context) (*http.Request, error) {
 		return nil, fmt.Errorf("BaseURL or path not set")
 	}
 
-	url := fmt.Sprintf("%s%s", rb.BaseURL, rb.Path)
+	url := joinURL(rb.BaseURL, rb.Path)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, bytes.NewReader(rb.Body))
 	if err != nil {
 		return nil, fmt.Errorf("error creating request: %w", err)
