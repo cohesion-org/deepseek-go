@@ -112,6 +112,31 @@ func TestEstimateTokensFromMessages(t *testing.T) {
 			minCount: 12, // At least 12 tokens (message + function definition tokens)
 		},
 		{
+			name: "with nested parameter schemas",
+			request: &deepseek.ChatCompletionRequest{
+				Tools: []deepseek.Tool{
+					{
+						Function: deepseek.Function{
+							Name: "get_weather",
+							Parameters: &deepseek.FunctionParameters{
+								Type: "object",
+								Properties: map[string]interface{}{
+									"location": map[string]interface{}{
+										"type":        "string",
+										"description": "The city and state, e.g. San Francisco, CA",
+									},
+									"unit": struct {
+										Enum []string `json:"enum"`
+									}{Enum: []string{"celsius", "fahrenheit"}},
+								},
+							},
+						},
+					},
+				},
+			},
+			minCount: 40, // Most of the tokens are in the schemas of the two properties
+		},
+		{
 			name: "empty request",
 			request: &deepseek.ChatCompletionRequest{
 				Messages: []deepseek.ChatCompletionMessage{},

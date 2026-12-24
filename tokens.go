@@ -1,6 +1,7 @@
 package deepseek
 
 import (
+	"encoding/json"
 	"unicode"
 )
 
@@ -56,7 +57,7 @@ func EstimateTokensFromMessages(messages *ChatCompletionRequest) *TokenEstimate 
 			totalTokens += EstimateTokenCount(tool.Function.Parameters.Type).EstimatedTokens
 			for key, value := range tool.Function.Parameters.Properties {
 				totalTokens += EstimateTokenCount(key).EstimatedTokens
-				totalTokens += EstimateTokenCount(value.(string)).EstimatedTokens
+				totalTokens += EstimateTokenCount(propertyText(value)).EstimatedTokens
 			}
 			for _, req := range tool.Function.Parameters.Required {
 				totalTokens += EstimateTokenCount(req).EstimatedTokens
@@ -67,4 +68,16 @@ func EstimateTokensFromMessages(messages *ChatCompletionRequest) *TokenEstimate 
 	return &TokenEstimate{
 		EstimatedTokens: totalTokens,
 	}
+}
+
+// propertyText returns the text of a property schema: a string as it is, anything else as the JSON that is sent.
+func propertyText(value interface{}) string {
+	if text, ok := value.(string); ok {
+		return text
+	}
+	body, err := json.Marshal(value)
+	if err != nil {
+		return ""
+	}
+	return string(body)
 }
