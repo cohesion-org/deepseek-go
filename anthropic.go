@@ -152,6 +152,8 @@ type anthropicStream struct {
 	reader *bufio.Reader
 	// Accumulated state across SSE events
 	response *AnthropicResponse
+	// Input of the current tool_use block, which arrives as fragments of JSON
+	toolInput string
 }
 
 // Recv reads the next SSE event and returns the accumulated response so far.
@@ -224,6 +226,7 @@ func (s *anthropicStream) Recv() (*AnthropicResponse, error) {
 			if err := json.Unmarshal([]byte(data), &block); err != nil {
 				return nil, fmt.Errorf("error parsing content_block_start: %w", err)
 			}
+			s.toolInput = ""
 			if s.response != nil {
 				// content_block will be properly typed by the JSON unmarshaler
 				s.response.Content = append(s.response.Content, block.ContentBlock)
@@ -233,8 +236,10 @@ func (s *anthropicStream) Recv() (*AnthropicResponse, error) {
 			var delta struct {
 				Index int `json:"index"`
 				Delta struct {
-					Type  string `json:"type"`
-					Text  string `json:"text"`
+					Type        string `json:"type"`
+					Text        string `json:"text"`
+					Thinking    string `json:"thinking"`
+					Signature   string `json:"signature"`
 					PartialJSON string `json:"partial_json,omitempty"`
 				} `json:"delta"`
 			}
@@ -242,11 +247,35 @@ func (s *anthropicStream) Recv() (*AnthropicResponse, error) {
 				return nil, fmt.Errorf("error parsing content_block_delta: %w", err)
 			}
 			if s.response != nil && delta.Index < len(s.response.Content) {
-				// Append text to the content block at the given index
+				// Append the delta to the content block at the given index
 				if block, ok := s.response.Content[delta.Index].(map[string]interface{}); ok {
-					if delta.Delta.Type == "text_delta" {
-						block["text"] = block["text"].(string) + delta.Delta.Text
+					switch delta.Delta.Type {
+					case "text_delta":
+						appendToBlock(block, "text", delta.Delta.Text)
+					case "thinking_delta":
+						appendToBlock(block, "thinking", delta.Delta.Thinking)
+					case "signature_delta":
+						appendToBlock(block, "signature", delta.Delta.Signature)
+					case "input_json_delta":
+						s.toolInput += delta.Delta.PartialJSON
 					}
+				}
+			}
+		case "content_block_stop":
+			// The input of a tool_use block is valid JSON only once the block is complete
+			var stop struct {
+				Index int `json:"index"`
+			}
+			if err := json.Unmarshal([]byte(data), &stop); err != nil {
+				return nil, fmt.Errorf("error parsing content_block_stop: %w", err)
+			}
+			if s.toolInput != "" && s.response != nil && stop.Index < len(s.response.Content) {
+				var input map[string]interface{}
+				if err := json.Unmarshal([]byte(s.toolInput), &input); err != nil {
+					return nil, fmt.Errorf("error parsing tool input: %w, raw data: %s", err, s.toolInput)
+				}
+				if block, ok := s.response.Content[stop.Index].(map[string]interface{}); ok {
+					block["input"] = input
 				}
 			}
 		case "message_stop":
@@ -259,6 +288,12 @@ func (s *anthropicStream) Recv() (*AnthropicResponse, error) {
 			return &resp, nil
 		}
 	}
+}
+
+// appendToBlock appends text to a string field of a content block.
+func appendToBlock(block map[string]interface{}, field, text string) {
+	current, _ := block[field].(string)
+	block[field] = current + text
 }
 
 // Close terminates the stream.
