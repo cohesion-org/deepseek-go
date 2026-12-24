@@ -166,75 +166,63 @@ func TestExtractJSONContent(t *testing.T) {
 	}
 }
 
-func TestFindMatchingBrace(t *testing.T) {
+func TestFindJSONInText(t *testing.T) {
 	tests := []struct {
 		name     string
 		content  string
-		expected int
+		expected string
 	}{
 		{
-			name:     "Simple Object",
-			content:  `{"name": "test"}`,
-			expected: 15,
+			name:     "Object",
+			content:  `Result: {"outer": {"inner": "value"}}, as asked.`,
+			expected: `{"outer": {"inner": "value"}}`,
 		},
 		{
-			name:     "Nested Object",
-			content:  `{"outer": {"inner": "value"}}`,
-			expected: 28,
-		},
-		{
-			name:     "Invalid Start",
-			content:  `["not an object"]`,
-			expected: -1,
-		},
-		{
-			name:     "Unclosed Brace",
-			content:  `{"unclosed": "brace"`,
-			expected: -1,
-		},
-	}
-
-	extractor := NewJSONExtractor(nil)
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := extractor.findMatchingBrace(tt.content)
-			assert.Equal(t, tt.expected, result)
-		})
-	}
-}
-
-func TestFindMatchingBracket(t *testing.T) {
-	tests := []struct {
-		name     string
-		content  string
-		expected int
-	}{
-		{
-			name:     "Simple Array",
-			content:  `[1,2,3]`,
-			expected: 6,
+			name:     "Array of Objects",
+			content:  `Here are the users: [{"name": "Ann"}, {"name": "Bob"}]`,
+			expected: `[{"name": "Ann"}, {"name": "Bob"}]`,
 		},
 		{
 			name:     "Nested Array",
-			content:  `[[1,2],[3,4]]`,
-			expected: 12,
+			content:  `Rows: [[1,2],[3,4]]`,
+			expected: `[[1,2],[3,4]]`,
 		},
 		{
-			name:     "Invalid Start",
-			content:  `{"not": "array"}`,
-			expected: -1,
+			name:     "Brace in String",
+			content:  `Result: {"code": "if (x) {"}`,
+			expected: `{"code": "if (x) {"}`,
 		},
 		{
-			name:     "Unclosed Bracket",
-			content:  `[1,2,3`,
-			expected: -1,
+			name:     "Bracket in String",
+			content:  `Result: ["a]", "b"]`,
+			expected: `["a]", "b"]`,
+		},
+		{
+			name:     "Placeholder before Object",
+			content:  `For {name} this is {"name": "Ann"}`,
+			expected: `{"name": "Ann"}`,
+		},
+		{
+			name:     "Citation before Object",
+			content:  `As in [1]: {"name": "Ann"}`,
+			expected: `{"name": "Ann"}`,
+		},
+		{
+			name:     "Cut Off Object",
+			content:  `Result: {"outer": {"inner": "value"}, "next`,
+			expected: "",
+		},
+		{
+			name:     "Cut Off Array",
+			content:  `Result: [{"name": "Ann"}, {"na`,
+			expected: "",
 		},
 	}
 
 	extractor := NewJSONExtractor(nil)
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			result := extractor.findMatchingBracket(tt.content)
+			result := extractor.findJSONInText(tt.content)
 			assert.Equal(t, tt.expected, result)
 		})
 	}
