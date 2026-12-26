@@ -155,29 +155,13 @@ type anthropicStream struct {
 }
 
 // Recv reads the next SSE event and returns the accumulated response so far.
-// On message_stop, io.EOF is returned.
+// It returns io.EOF on message_stop and an *APIError on a generation failure.
 func (s *anthropicStream) Recv() (*AnthropicResponse, error) {
-	reader := s.reader
 	for {
-		line, err := reader.ReadString('\n')
+		data, err := s.readData()
 		if err != nil {
-			if err == io.EOF {
-				return nil, io.EOF
-			}
-			return nil, fmt.Errorf("error reading stream: %w", err)
+			return nil, err
 		}
-
-		line = strings.TrimSpace(line)
-		if line == "" {
-			continue
-		}
-
-		// Standard SSE data format: "data: {...}"
-		if !strings.HasPrefix(line, "data: ") {
-			continue
-		}
-
-		data := strings.TrimPrefix(line, "data: ")
 
 		// Parse the SSE event
 		var event struct {
@@ -189,6 +173,12 @@ func (s *anthropicStream) Recv() (*AnthropicResponse, error) {
 		}
 
 		switch event.Type {
+		case "error":
+			// Generation can fail after the server has already sent HTTP 200.
+			if apiErr := parseGenerationError(s.resp.StatusCode, []byte(data)); apiErr != nil {
+				return nil, apiErr
+			}
+			return nil, fmt.Errorf("invalid error event in Anthropic stream")
 		case "message_start":
 			// Start of a new message
 			s.response = event.Message
@@ -265,6 +255,23 @@ func (s *anthropicStream) Recv() (*AnthropicResponse, error) {
 func (s *anthropicStream) Close() error {
 	s.cancel()
 	return s.resp.Body.Close()
+}
+
+func (s *anthropicStream) readData() (string, error) {
+	for {
+		line, err := s.reader.ReadString('\n')
+		if err != nil {
+			if err == io.EOF {
+				return "", io.EOF
+			}
+			return "", fmt.Errorf("error reading stream: %w", err)
+		}
+
+		data, ok := strings.CutPrefix(strings.TrimSpace(line), "data:")
+		if ok && data != "" {
+			return strings.TrimPrefix(data, " "), nil
+		}
+	}
 }
 
 // ---------------------------------------------------------------------------
