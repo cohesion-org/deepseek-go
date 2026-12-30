@@ -2,6 +2,7 @@ package deepseek_test
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -76,5 +77,58 @@ func TestCreateChatCompletionStream_ErrorHandling(t *testing.T) {
 	}
 	if apiErr.Message != "Bad request" {
 		t.Errorf("expected error message 'Bad request', got %s", apiErr.Message)
+	}
+}
+
+func TestChatStreamRequestContext(test *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		withImage bool
+		timeout   string
+		status    int
+		sendErr   error
+	}{
+		{name: "chat", status: http.StatusOK},
+		{name: "image", withImage: true, status: http.StatusOK},
+		{name: "no timeout", timeout: "0s", status: http.StatusOK},
+		{name: "chat API error", status: http.StatusBadRequest},
+		{name: "image API error", withImage: true, status: http.StatusBadRequest},
+		{name: "chat send error", sendErr: errors.New("offline")},
+		{name: "image send error", withImage: true, sendErr: errors.New("offline")},
+	} {
+		test.Run(tc.name, func(test *testing.T) {
+			test.Setenv("DEEPSEEK_TIMEOUT", tc.timeout)
+			var requestCtx context.Context
+			client := deepseek.NewClient("test-token")
+			client.HTTPClient = doerFunc(func(req *http.Request) (*http.Response, error) {
+				requestCtx = req.Context()
+				if tc.sendErr != nil {
+					return nil, tc.sendErr
+				}
+				return &http.Response{StatusCode: tc.status, Body: http.NoBody}, nil
+			})
+
+			var stream deepseek.ChatCompletionStream
+			var err error
+			if tc.withImage {
+				stream, err = client.CreateChatCompletionStreamWithImage(test.Context(), &deepseek.StreamChatCompletionRequestWithImage{})
+			} else {
+				stream, err = client.CreateChatCompletionStream(test.Context(), &deepseek.StreamChatCompletionRequest{})
+			}
+			require.NotNil(test, requestCtx)
+			if tc.status == http.StatusOK {
+				require.NoError(test, err)
+				require.NoError(test, requestCtx.Err())
+				require.NoError(test, stream.Close())
+			} else if tc.sendErr != nil {
+				require.ErrorIs(test, err, tc.sendErr)
+			} else {
+				var apiErr *deepseek.APIError
+				require.ErrorAs(test, err, &apiErr)
+				require.Equal(test, tc.status, apiErr.StatusCode)
+			}
+			require.ErrorIs(test, requestCtx.Err(), context.Canceled)
+			require.NoError(test, test.Context().Err())
+		})
 	}
 }

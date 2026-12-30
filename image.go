@@ -1,7 +1,6 @@
 package deepseek
 
 import (
-	"bufio"
 	"context"
 	"encoding/base64"
 	"fmt"
@@ -140,39 +139,8 @@ func (c *Client) CreateChatCompletionStreamWithImage(
 		return nil, fmt.Errorf("request cannot be nil")
 	}
 
-	ctx, _, err := getTimeoutContext(ctx, c.Timeout)
-	if err != nil {
-		return nil, fmt.Errorf("error getting timeout context: %w", err)
-	}
-
 	request.Stream = true
-	req, err := utils.NewRequestBuilder(c.AuthToken).
-		SetBaseURL(c.BaseURL).
-		SetPath(c.Path).
-		SetBodyFromStruct(request).
-		BuildStream(ctx)
-
-	if err != nil {
-		return nil, fmt.Errorf("error building request: %w", err)
-	}
-
-	resp, err := HandleSendChatCompletionRequest(*c, req)
-	if err != nil {
-		return nil, fmt.Errorf("error sending request: %w", err)
-	}
-
-	if resp.StatusCode >= 400 {
-		return nil, HandleAPIError(resp)
-	}
-
-	ctx, cancel := context.WithCancel(ctx)
-	stream := &chatCompletionStream{
-		ctx:    ctx,
-		cancel: cancel,
-		resp:   resp,
-		reader: bufio.NewReader(resp.Body),
-	}
-	return stream, nil
+	return c.createChatStream(ctx, c.BaseURL, request)
 }
 
 // NewImageMessage creates a new image message for the chat completion request.

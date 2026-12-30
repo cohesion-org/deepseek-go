@@ -54,7 +54,7 @@ func getTimeoutContext(ctx context.Context, timeout time.Duration) (
 	if timeout > 0 {
 		ctx, cancel = context.WithTimeout(ctx, timeout)
 	} else {
-		cancel = func() {}
+		ctx, cancel = context.WithCancel(ctx)
 	}
 
 	return ctx, cancel, nil
