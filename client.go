@@ -78,11 +78,6 @@ func (c *Client) CreateChatCompletionStream(
 
 	warnDeprecatedModel(request.Model)
 
-	ctx, _, err := getTimeoutContext(ctx, c.Timeout)
-	if err != nil {
-		return nil, fmt.Errorf("error getting timeout context: %w", err)
-	}
-
 	request.Stream = true
 	payload, err := normalizeStreamChatCompletionPayload(request)
 	if err != nil {
@@ -93,6 +88,14 @@ func (c *Client) CreateChatCompletionStream(
 	if hasStrictTool(request.Tools) {
 		baseURL = resolveBetaBaseURL(c.BaseURL)
 	}
+	return c.createChatStream(ctx, baseURL, payload)
+}
+
+func (c *Client) createChatStream(ctx context.Context, baseURL string, payload any) (ChatCompletionStream, error) {
+	ctx, cancel, err := getTimeoutContext(ctx, c.Timeout)
+	if err != nil {
+		return nil, fmt.Errorf("error getting timeout context: %w", err)
+	}
 
 	req, err := utils.NewRequestBuilder(c.AuthToken).
 		SetBaseURL(baseURL).
@@ -101,19 +104,21 @@ func (c *Client) CreateChatCompletionStream(
 		BuildStream(ctx)
 
 	if err != nil {
+		cancel()
 		return nil, fmt.Errorf("error building request: %w", err)
 	}
 
 	resp, err := HandleSendChatCompletionRequest(*c, req)
 	if err != nil {
+		cancel()
 		return nil, fmt.Errorf("error sending request: %w", err)
 	}
 
 	if resp.StatusCode >= 400 {
+		defer cancel()
 		return nil, HandleAPIError(resp)
 	}
 
-	ctx, cancel := context.WithCancel(ctx)
 	stream := &chatCompletionStream{
 		ctx:    ctx,
 		cancel: cancel,
